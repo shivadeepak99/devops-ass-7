@@ -1,0 +1,441 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Three Tier Docker App - CRUD Operations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .btn-create {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-create:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-read {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-read:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+        
+        .btn-update {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-update:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+        }
+        
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+        
+        .btn-clear {
+            background: #9E9E9E;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #757575;
+            transform: translateY(-2px);
+        }
+        
+        .output-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .output-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        #output {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            color: #333;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .data-table thead {
+            background: #667eea;
+            color: white;
+        }
+        
+        .data-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> Three Tier Docker App</h1>
+            <p>Frontend  Backend  MongoDB</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #333;">CRUD Operations</h2>
+                
+                <div class="form-group">
+                    <input type="text" id="nameInput" placeholder="Item Name" />
+                    <input type="text" id="valueInput" placeholder="Item Value" />
+                    <input type="text" id="updateValue" placeholder="New Value (for update)" />
+                    <div class="button-group">
+                        <button class="btn-create" onclick="createItem()"> Create</button>
+                        <button class="btn-read" onclick="readItems()"> Read</button>
+                        <button class="btn-update" onclick="updateItem()"> Update</button>
+                        <button class="btn-delete" onclick="deleteItem()"> Delete</button>
+                        <button class="btn-clear" onclick="clearForm()">Clear</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="messageArea"></div>
+            
+            <div class="output-section">
+                <h2> Data Output</h2>
+                <pre id="output">Ready to perform operations...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        function showMessage(message, type = 'info') {
+            const messageArea = document.getElementById('messageArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + type;
+            messageDiv.textContent = message;
+            messageArea.innerHTML = messageDiv.outerHTML;
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+        
+        function displayOutput(data, title = 'Response') {
+            const output = document.getElementById('output');
+            output.textContent = title + ':\n\n' + JSON.stringify(data, null, 2);
+        }
+        
+        async function createItem() {
+            const name = document.getElementById('nameInput').value.trim();
+            const value = document.getElementById('valueInput').value.trim();
+            
+            if (!name || !value) {
+                showMessage(' Please enter both name and value', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE + '/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name: name, value: value })
+                });
+                
+                const data = await response.json();
+                displayOutput(data, 'Create Response');
+                showMessage(' Item created successfully!', 'success');
+                clearForm();
+                readItems();
+            } catch (error) {
+                showMessage(' Error: ' + error.message, 'error');
+                displayOutput({ error: error.message }, 'Error');
+            }
+        }
+        
+        async function readItems() {
+            try {
+                const response = await fetch(API_BASE + '/read');
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    const table = generateTable(data.data);
+                    document.getElementById('output').innerHTML = table;
+                    showMessage(' Found ' + data.data.length + ' item(s)', 'success');
+                } else {
+                    displayOutput(data, 'Read Response (No data)');
+                    showMessage('ℹ No items found in database', 'info');
+                }
+            } catch (error) {
+                showMessage(' Error: ' + error.message, 'error');
+                displayOutput({ error: error.message }, 'Error');
+            }
+        }
+        
+        function generateTable(items) {
+            let html = '<table class="data-table"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody>';
+            items.forEach(function(item) {
+                html += '<tr><td>' + item.name + '</td><td>' + item.value + '</td></tr>';
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+        
+        async function updateItem() {
+            const name = document.getElementById('nameInput').value.trim();
+            const value = document.getElementById('updateValue').value.trim();
+            
+            if (!name || !value) {
+                showMessage(' Please enter name and new value', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE + '/update?name=' + name + '&value=' + value, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                displayOutput(data, 'Update Response');
+                showMessage(' Item updated successfully!', 'success');
+                clearForm();
+                readItems();
+            } catch (error) {
+                showMessage(' Error: ' + error.message, 'error');
+                displayOutput({ error: error.message }, 'Error');
+            }
+        }
+        
+        async function deleteItem() {
+            const name = document.getElementById('nameInput').value.trim();
+            
+            if (!name) {
+                showMessage(' Please enter the name of the item to delete', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE + '/delete?name=' + name, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                displayOutput(data, 'Delete Response');
+                showMessage(' Item deleted successfully!', 'success');
+                clearForm();
+                readItems();
+            } catch (error) {
+                showMessage(' Error: ' + error.message, 'error');
+                displayOutput({ error: error.message }, 'Error');
+            }
+        }
+        
+        function clearForm() {
+            document.getElementById('nameInput').value = '';
+            document.getElementById('valueInput').value = '';
+            document.getElementById('updateValue').value = '';
+        }
+        
+        window.addEventListener('load', function() {
+            showMessage(' Initializing application...', 'info');
+            setTimeout(function() {
+                readItems();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

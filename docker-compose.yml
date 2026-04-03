@@ -1,0 +1,50 @@
+﻿services:
+  db:
+    build: ./db
+    image: shivadeepak-2023bcd0048-db:v1
+    container_name: db_shivadeepak_2023bcd0048
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: three_tier
+    volumes:
+      - mongodb_shivadeepak_2023bcd0048:/data/db
+    networks:
+      - three_tier_network
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: ./backend
+    image: shivadeepak-2023bcd0048-app:v1
+    container_name: backend_shivadeepak_2023bcd0048
+    environment:
+      DB_HOST: db
+      DB_PORT: 27017
+      DB_NAME: three_tier
+      DB_USER: admin
+      DB_PASSWORD: password123
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - three_tier_network
+
+  frontend:
+    build: ./frontend
+    image: shivadeepak-2023bcd0048-frontend:v1
+    container_name: frontend_shivadeepak_2023bcd0048
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - three_tier_network
+
+volumes:
+  mongodb_shivadeepak_2023bcd0048:
+
+networks:
+  three_tier_network:
+    driver: bridge
